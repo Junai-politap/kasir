@@ -1,0 +1,16 @@
+<x-admin>
+    <section class="content-header"><div class="container-fluid d-flex justify-content-between"><h1>Detail Penjualan</h1><a href="{{ url('admin/transaksi/penjualan') }}" class="btn btn-secondary">Kembali</a></div></section>
+    <section class="content"><div class="container-fluid">
+        @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+        @if (session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+        <div class="card card-primary card-outline"><div class="card-header"><h3 class="card-title">{{ $penjualan->nomor_nota }}</h3><div class="card-tools"><span class="badge badge-{{ $penjualan->status === 'selesai' ? 'success' : 'secondary' }}">{{ ucfirst($penjualan->status) }}</span></div></div>
+            <div class="card-body">
+                <div class="row mb-3"><div class="col-md-6"><strong>Kasir:</strong> {{ $penjualan->pengguna?->nama_pengguna }}</div><div class="col-md-6"><strong>Tanggal:</strong> {{ $penjualan->tanggal_penjualan?->format('d/m/Y H:i') }}</div><div class="col-md-6"><strong>Metode:</strong> {{ strtoupper($penjualan->metode_pembayaran) }}</div></div>
+                <div class="table-responsive"><table class="table table-bordered"><thead><tr><th>Produk</th><th>Kode</th><th>Satuan</th><th>Jumlah</th><th>Harga</th><th>Harga Pokok</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>@foreach ($penjualan->detailPenjualan as $detail)<tr><td>{{ $detail->nama_produk }}</td><td>{{ $detail->kode_produk }}</td><td>{{ $detail->nama_satuan }}</td><td>{{ number_format((float) $detail->jumlah, 3, ',', '.') }}</td><td>Rp {{ number_format((float) $detail->harga_jual, 2, ',', '.') }}</td><td>Rp {{ number_format((float) $detail->harga_pokok, 2, ',', '.') }}</td><td>Rp {{ number_format((float) $detail->diskon, 2, ',', '.') }}</td><td>Rp {{ number_format((float) $detail->subtotal, 2, ',', '.') }}</td></tr>@endforeach</tbody></table></div>
+                <div class="row justify-content-end"><div class="col-md-4"><table class="table table-sm"><tr><th>Subtotal</th><td class="text-right">Rp {{ number_format((float) $penjualan->subtotal, 2, ',', '.') }}</td></tr><tr><th>Diskon</th><td class="text-right">Rp {{ number_format((float) $penjualan->diskon, 2, ',', '.') }}</td></tr><tr><th>Total</th><td class="text-right font-weight-bold">Rp {{ number_format((float) $penjualan->total, 2, ',', '.') }}</td></tr><tr><th>Dibayar</th><td class="text-right">Rp {{ number_format((float) $penjualan->jumlah_dibayar, 2, ',', '.') }}</td></tr><tr><th>Kembalian</th><td class="text-right">Rp {{ number_format((float) $penjualan->kembalian, 2, ',', '.') }}</td></tr></table></div></div>
+                @if ($penjualan->keterangan)<p><strong>Keterangan:</strong> {{ $penjualan->keterangan }}</p>@endif
+            </div>
+            @if ($penjualan->status === 'selesai')<div class="card-footer d-flex justify-content-end"><form action="{{ url('admin/transaksi/penjualan/' . $penjualan->id . '/batalkan') }}" method="POST">@csrf<button class="btn btn-danger" onclick="return confirm('Batalkan transaksi dan kembalikan stok?')">Batalkan Penjualan</button></form></div>@endif
+        </div>
+    </div></section>
+</x-admin>
